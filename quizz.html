@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz App</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        #question-container {
+            margin-top: 50px;
+        }
+        #timer {
+            font-size: 24px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="question-container">
+            <h2 id="question"></h2>
+            <ul id="options">
+            </ul>
+            <button id="submit" class="btn btn-primary">Submit</button>
+            <p id="feedback"></p>
+            <p id="score"></p>
+            <p id="timer">Time: 30 seconds</p>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What is the capital of France?",
+                options: ["Paris", "London", "Berlin", "Rome"],
+                correct: 0
+            },
+            {
+                question: "What is the largest planet in our solar system?",
+                options: ["Earth", "Saturn", "Jupiter", "Uranus"],
+                correct: 2
+            },
+            {
+                question: "What is the smallest country in the world?",
+                options: ["Vatican City", "Monaco", "Nauru", "Tuvalu"],
+                correct: 0
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let timeRemaining = 30;
+
+        displayQuestion();
+
+        function displayQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById("question").innerText = question.question;
+            const options = document.getElementById("options");
+            options.innerHTML = "";
+            question.options.forEach((option, index) => {
+                const li = document.createElement("li");
+                const radio = document.createElement("input");
+                radio.type = "radio";
+                radio.name = "option";
+                radio.value = index;
+                radio.id = `option${index}`;
+                const label = document.createElement("label");
+                label.htmlFor = `option${index}`;
+                label.innerText = option;
+                li.appendChild(radio);
+                li.appendChild(label);
+                options.appendChild(li);
+            });
+            document.getElementById("submit").disabled = false;
+            startTimer();
+        }
+
+        function startTimer() {
+            timeRemaining = 30;
+            const timerInterval = setInterval(() => {
+                timeRemaining--;
+                document.getElementById("timer").innerText = `Time: ${timeRemaining} seconds`;
+                if (timeRemaining === 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById("submit").disabled = true;
+                    checkAnswer();
+                }
+            }, 1000);
+        }
+
+        document.getElementById("submit").addEventListener("click", checkAnswer);
+
+        function checkAnswer() {
+            const question = questions[currentQuestion];
+            const selectedOption = document.querySelector('input[name="option"]:checked');
+            if (selectedOption.value == question.correct) {
+                score++;
+                document.getElementById("feedback").innerText = "Correct answer!";
+            } else {
+                document.getElementById("feedback").innerText = `Incorrect answer. The correct answer was ${question.options[question.correct]}.`;
+            }
+            document.getElementById("score").innerText = `Score: ${score} / ${currentQuestion + 1}`;
+            currentQuestion++;
+            if (currentQuestion >= questions.length) {
+                finishQuiz();
+            } else {
+                setTimeout(() => {
+                    displayQuestion();
+                }, 2000);
+            }
+        }
+
+        function finishQuiz() {
+            document.getElementById("question-container").innerHTML = `<h2>Quiz Finished!</h2><p YOUR FINAL SCORE IS: ${score} / ${questions.length}</p>`;
+        }
+    </script>
+</body>
+</html>
